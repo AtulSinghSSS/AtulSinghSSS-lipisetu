@@ -1,0 +1,104 @@
+.ls-direction-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.ls-mode-group {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.ls-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+
+.ls-mode-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.ls-mode-btn.is-active {
+  background-color: var(--accent-soft);
+  color: var(--accent-soft-text);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.ls-swap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  background-color: #4f46e5;
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ls-swap-btn:hover {
+  background-color: #4338ca;
+  transform: rotate(180deg) scale(1.04);
+  box-shadow: var(--shadow-md);
+}
+
+.ls-swap-btn.is-swapped {
+  background-color: #7c3aed;
+}
+
+.ls-swap-btn.is-swapped:hover {
+  background-color: #6d28d9;
+}
+
+.ls-convert-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ls-convert-cta {
+  padding: 0.6rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 680px) {
+  .ls-direction-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ls-mode-group {
+    justify-content: center;
+  }
+
+  .ls-convert-actions {
+    justify-content: stretch;
+  }
+
+  .ls-convert-cta {
+    width: 100%;
+  }
+}

@@ -1,0 +1,145 @@
+name: CI/CD - Test, Build & Deploy LipiSetu
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: lipisetu-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-test:
+    name: Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        env:
+          CI: true
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Verify build output
+        run: |
+          test -f dist/index.html
+          test -f dist/sw.js
+          ls -lh dist/
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lipisetu-dist
+          path: dist/
+          retention-days: 5
+
+  deploy:
+    name: Deploy to Hostinger VPS
+    needs: build-and-test
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'))
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: lipisetu-dist
+          path: dist
+
+      - name: Validate deployment secrets
+        env:
+          HOST: ${{ secrets.HOST }}
+          USERNAME: ${{ secrets.USERNAME }}
+          PORT: ${{ secrets.PORT }}
+          APP_PATH: ${{ secrets.APP_PATH }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          missing=0
+          for var in HOST USERNAME APP_PATH VPS_SSH_KEY; do
+            if [ -z "${!var}" ]; then
+              echo "::error::Missing required GitHub Secret: $var"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+
+          case "$APP_PATH" in
+            "/"|"")
+              echo "::error::Invalid APP_PATH: '$APP_PATH'. Must be a specific subdirectory like /var/www/lipisetu."
+              exit 1
+              ;;
+            /*)
+              ;;
+            *)
+              echo "::error::APP_PATH must be an absolute path (got '$APP_PATH')."
+              exit 1
+              ;;
+          esac
+
+      - name: Deploy dist to Hostinger VPS via SSH
+        env:
+          HOST: ${{ secrets.HOST }}
+          USERNAME: ${{ secrets.USERNAME }}
+          PORT: ${{ secrets.PORT || '22' }}
+          APP_PATH: ${{ secrets.APP_PATH }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+
+          # Strip trailing slash if present so staging/rsync paths stay consistent
+          APP_PATH="${APP_PATH%/}"
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          KEY_FILE="$HOME/.ssh/lipisetu_deploy_key"
+          trap 'rm -f "$KEY_FILE"' EXIT
+
+          # Normalize CRLF if pasted from Windows and ensure trailing newline
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+
+          ssh-keyscan -p "$PORT" -T 15 -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+
+          SSH_OPTS=(-i "$KEY_FILE" -p "$PORT" -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new)
+
+          # Ensure target directory exists on VPS
+          ssh "${SSH_OPTS[@]}" "${USERNAME}@${HOST}" "mkdir -p '${APP_PATH}'"
+
+          # Prefer rsync for clean differential sync; fall back to tar over SSH if rsync is absent on VPS
+          if ssh "${SSH_OPTS[@]}" "${USERNAME}@${HOST}" "command -v rsync >/dev/null 2>&1"; then
+            rsync -avz --delete --checksum \
+              -e "ssh -i $KEY_FILE -p $PORT -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new" \
+              ./dist/ "${USERNAME}@${HOST}:${APP_PATH}/"
+          else
+            STAGE_DIR="${APP_PATH}.deploy_tmp"
+            tar -czf - -C ./dist . | ssh "${SSH_OPTS[@]}" "${USERNAME}@${HOST}" \
+              "rm -rf '${STAGE_DIR}' && mkdir -p '${STAGE_DIR}' && tar -xzf - -C '${STAGE_DIR}' && find '${APP_PATH}' -mindepth 1 -delete && cp -a '${STAGE_DIR}/.' '${APP_PATH}/' && rm -rf '${STAGE_DIR}'"
+          fi
+
+          # Set web-readable permissions and verify index.html landed
+          ssh "${SSH_OPTS[@]}" "${USERNAME}@${HOST}" \
+            "chmod -R a+rX '${APP_PATH}' && test -f '${APP_PATH}/index.html' && ls -lh '${APP_PATH}/index.html'"

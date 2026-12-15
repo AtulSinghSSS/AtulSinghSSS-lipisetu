@@ -1,0 +1,128 @@
+.ls-editor-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ls-editor-card:focus-within {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-sm);
+}
+
+.ls-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ls-editor-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ls-editor-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ls-editor-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ls-editor-textarea {
+  width: 100%;
+  min-height: 310px;
+  padding: 1rem 1.1rem;
+  border: none;
+  resize: vertical;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  outline: none;
+  flex: 1;
+}
+
+.ls-editor-rich-output {
+  width: 100%;
+  min-height: 310px;
+  max-height: 520px;
+  padding: 1rem 1.1rem;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  outline: none;
+  flex: 1;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+
+.ls-editor-rich-editable {
+  cursor: text;
+  resize: vertical;
+  position: relative;
+}
+
+.ls-editor-rich-editable:empty::before {
+  content: attr(data-placeholder);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Devanagari', sans-serif;
+  font-size: 0.925rem;
+  color: var(--text-muted);
+  opacity: 0.85;
+  pointer-events: none;
+  white-space: pre-wrap;
+}
+
+.ls-editor-rich-placeholder {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Devanagari', sans-serif;
+  font-size: 0.925rem;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.ls-editor-textarea::placeholder {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Devanagari', sans-serif !important;
+  font-size: 0.925rem !important;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.ls-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  background-color: var(--bg-subtle);
+  border-top: 1px solid var(--border-color);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ls-editor-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.ls-stat-item strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}

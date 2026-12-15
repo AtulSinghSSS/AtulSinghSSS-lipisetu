@@ -1,0 +1,16 @@
+{
+  "name": "LipiSetu — Smart Hindi Font Converter",
+  "short_name": "LipiSetu",
+  "description": "Fast, private, offline-ready Hindi font converter between Mangal (Unicode) and Kruti Dev 010.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

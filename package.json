@@ -1,0 +1,32 @@
+{
+  "name": "lipisetu",
+  "private": true,
+  "version": "1.0.0",
+  "description": "LipiSetu — Smart Hindi Font Converter between Mangal (Unicode) and Kruti Dev 010",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5174 --host",
+    "build": "vite build",
+    "preview": "vite preview --port 4174 --host",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@kovapdf/krutidev-unicode": "^1.0.1",
+    "jszip": "^3.10.2",
+    "lucide-react": "^0.468.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^26.1.0",
+    "vite": "^6.0.3",
+    "vitest": "^3.1.3"
+  }
+}

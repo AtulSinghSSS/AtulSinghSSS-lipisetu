@@ -1,0 +1,32 @@
+@font-face {
+  font-family: 'Kruti Dev 010';
+  src: url('/fonts/KrutiDev010.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-krutidev {
+  font-family: 'Kruti Dev 010', 'KrutiDev010', sans-serif !important;
+  font-size: 1.25rem !important;
+  line-height: 1.75 !important;
+  letter-spacing: 0.01em;
+}
+
+.font-unicode {
+  font-family: 'Mangal', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', system-ui, -apple-system, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.font-latin-safe {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.font-mono-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
