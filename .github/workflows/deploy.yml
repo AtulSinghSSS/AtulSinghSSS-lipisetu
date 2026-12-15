@@ -109,7 +109,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Strip trailing slash if present so staging/rsync paths stay consistent
+          # Trim accidental whitespace/newlines and strip trailing slash from APP_PATH
+          HOST="$(printf '%s' "$HOST" | tr -d '[:space:]')"
+          USERNAME="$(printf '%s' "$USERNAME" | tr -d '[:space:]')"
+          PORT="$(printf '%s' "$PORT" | tr -d '[:space:]')"
+          APP_PATH="$(printf '%s' "$APP_PATH" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
           APP_PATH="${APP_PATH%/}"
 
           mkdir -p ~/.ssh
